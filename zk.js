@@ -31,6 +31,13 @@ const DB = {
       return out;
     } catch (e) { console.warn("Firebase:", e.message); const ej = ejemplo(); return { aj: A, port: ej.port, planes: ej.planes }; }
   },
+  async demos() {   // enlaces, usuario y contraseña de prueba de cada demo (públicos: son cuentas solo de prueba)
+    if (DEMO) return LDB.get().demo_links || {};
+    try { const c = JSON.parse(sessionStorage.getItem("zk_dl")); if (c && Date.now() - c.t < 90000) return c.d; } catch (e) {}
+    try { const { fs, db } = await fb(), d = {}; (await fs.getDocs(fs.collection(db, "demo_links"))).docs.forEach(x => d[x.id] = x.data());
+      try { sessionStorage.setItem("zk_dl", JSON.stringify({ t: Date.now(), d })); } catch (e) {} return d; }
+    catch (e) { console.warn("demos:", e.message); return {}; }
+  },
   async solicitarDemo(s) {
     const id = codigo("SD");
     if (DEMO) { const d = LDB.get(); d.solicitudes[id] = s; LDB.save(d); return id; }

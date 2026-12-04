@@ -3,7 +3,7 @@
    ⚠️ Ya no se cambian datos aquí: WhatsApp, portafolio, demos,
    planes, precios y pagos se editan en el PANEL de ziko.pro.
    ========================================================= */
-let AJ = {}, PORT = [], PLANES = [];
+let AJ = {}, PORT = [], PLANES = [], LINKS = {};
 const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const params = new URLSearchParams(location.search);
 const soles = n => "S/ " + (+n || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -44,7 +44,7 @@ function tarjeta(p) {
   const sis = esSis(p), dl = demoLibre(p), ven = vendible(p), acts = [];
   const precio = sis ? (p.demo && ven ? `<div class="zk-price">${conMensual(p) ? `${usd(cuotaDe(p))}<small> /mes</small>` : ""}${conMensual(p) && precioSoles(p) ? `<span class="o">o</span>` : ""}${precioSoles(p) ? `${precioTxt(p)}<span>compra completa</span>` : ""}</div>` : "")
     : precioSoles(p) ? `<div class="zk-price">${precioTxt(p)}<span>pago único</span></div>` : "";
-  if (sis && p.demo) acts.push(`<a class="btn btn-teal" href="/demo?s=${encodeURIComponent(p.id)}">VER DEMO</a>`);
+  if (sis && p.demo) acts.push(`<a class="btn btn-teal" href="/portafolio#p-${encodeURIComponent(p.id)}">VER DEMO</a>`);
   if (dl) acts.push(`<a class="btn btn-teal" href="${esc(dl)}" target="_blank" rel="noopener">VER DEMO</a>`);
   if (ven) acts.push(`<a class="btn btn-navy" href="/contratar?sistema=${encodeURIComponent(p.id)}${sis ? "" : "&modo=completo"}">COMPRAR</a>`);
   else if (!sis) acts.push(`<a class="btn btn-navy" href="${esc(waLink(`Hola ziko.pro 👋 Quiero cotizar ${TIPO1[p.tipo] || "un proyecto"} como «${p.nombre}» para mi negocio.`))}" target="_blank" rel="noopener">COTIZAR</a>`);
@@ -58,19 +58,48 @@ function tarjeta(p) {
 }
 function portafolio() {
   const vis = PORT.filter(p => p.visible !== false).sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99));
-  const rec = $("#recientes"); if (rec) { const otros = $("#sistemasDemo") ? vis.filter(p => !p.demo) : vis, d = otros.filter(p => p.destacado); rec.innerHTML = d.concat(otros.filter(p => !p.destacado)).slice(0, 3).map(tarjeta).join(""); }
-  const sis = $("#sistemasDemo"); if (sis) { const l = vis.filter(p => p.demo).slice(0, 3); sis.innerHTML = l.map(tarjeta).join(""); if (!l.length) sis.closest("section").hidden = true; }
+  const sisBox = $("#sistemasDemo"), conDemo = vis.filter(p => esSis(p) && p.demo), resto = sisBox ? vis.filter(p => !(esSis(p) && p.demo)) : vis;
+  if (sisBox) { sisBox.innerHTML = conDemo.map(vitrina).join(""); if (!conDemo.length) sisBox.closest("section").hidden = true; }
+  const rec = $("#recientes"); if (rec) { const d = resto.filter(p => p.destacado); rec.innerHTML = d.concat(resto.filter(p => !p.destacado)).slice(0, 3).map(tarjeta).join(""); if (!resto.length) rec.closest("section").hidden = true; }
   const g = $("#portGrid");
   if (g) {
-    const tipos = Object.keys(TIPOS).filter(t => vis.some(p => p.tipo === t)), f0 = params.get("tipo") || "todos";
-    $("#portFilters").innerHTML = [["todos", "Todos"], ["demo", "Con demo"], ...tipos.map(t => [t, { sistema: "Sistemas web", app: "Aplicaciones", web: "Páginas web", tienda: "Tiendas online" }[t]])].map(([k, t]) => `<button class="filter-btn${k === f0 ? " active" : ""}" data-filter="${k}">${t}</button>`).join("");
-    g.innerHTML = vis.map(tarjeta).join("") || `<p>Pronto publicaremos nuestros proyectos.</p>`;
-    const filtrar = f => $$(".project", g).forEach((el, i) => el.classList.toggle("hide", f === "demo" ? !(vis[i].demo || demoLibre(vis[i])) : f !== "todos" && el.dataset.cat !== f));
+    const tipos = Object.keys(TIPOS).filter(t => resto.some(p => p.tipo === t)), f0 = params.get("tipo") || "todos";
+    $("#portFilters").innerHTML = tipos.length > 1 ? [["todos", "Todos"], ...tipos.map(t => [t, { sistema: "Sistemas web", app: "Aplicaciones", web: "Páginas web", tienda: "Tiendas online" }[t]])].map(([k, t]) => `<button class="filter-btn${k === f0 ? " active" : ""}" data-filter="${k}">${t}</button>`).join("") : "";
+    g.innerHTML = resto.map(tarjeta).join("");
+    if (!resto.length) g.closest("section").hidden = true;
+    const filtrar = f => $$(".project", g).forEach((el, i) => el.classList.toggle("hide", f !== "todos" && el.dataset.cat !== f));
     $("#portFilters").addEventListener("click", e => { const b = e.target.closest(".filter-btn"); if (!b) return; $$(".filter-btn").forEach(x => x.classList.toggle("active", x === b)); filtrar(b.dataset.filter); });
     filtrar(f0);
   }
   revelar();
+  if (location.hash) setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("zs-foco"); } }, 300);
 }
+
+/* ---------- Vitrina: sistemas con demo, con su acceso de prueba a la vista ---------- */
+function vitrina(p) {
+  const d = LINKS[p.id] || {}, ven = vendible(p), dom = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return "ziko.pro"; } };
+  const fila = (t, v, ico) => v ? `<div class="zs-cred"><span class="zs-ci">${ico}</span><div><small>${t}</small><b>${esc(v)}</b></div><button type="button" class="zs-copy" data-copy="${esc(v)}" aria-label="Copiar ${t.toLowerCase()}">Copiar</button></div>` : "";
+  const hay = d.web || d.admin;
+  const acceso = hay ? `<div class="zs-acc">
+      <div class="zs-acc-h"><span class="zs-live"><i></i>DEMO EN VIVO</span><span>Pruébala ahora, sin registrarte</span></div>
+      <div class="zs-btns">${d.web ? `<a class="zs-b web" href="${esc(d.web)}" target="_blank" rel="noopener"><span>🌐</span><div><b>Ver la web</b><small>Como la ve tu cliente</small></div></a>` : ""}${d.admin ? `<a class="zs-b adm" href="${esc(d.admin)}" target="_blank" rel="noopener"><span>⚙️</span><div><b>Entrar al panel</b><small>Como lo usas tú</small></div></a>` : ""}</div>
+      ${d.usuario || d.clave ? `<div class="zs-creds"><p>Datos para entrar al panel</p>${fila("Usuario", d.usuario, "👤")}${fila("Contraseña", d.clave, "🔑")}</div>` : ""}
+      <p class="zs-nota">🔒 ${esc(d.nota || "Es una cuenta de prueba: todo lo que hagas es solo de demostración.")}</p></div>`
+    : `<div class="zs-acc"><div class="zs-acc-h"><span class="zs-live off"><i></i>DEMO</span><span>Te damos el acceso al instante</span></div>
+      <a class="btn btn-teal zs-wa" href="${esc(waLink(`Hola ziko.pro 👋 Quiero probar la demo de ${p.nombre}.`))}" target="_blank" rel="noopener">PEDIR ACCESO POR WHATSAPP</a></div>`;
+  const precio = ven ? `<div class="zs-precio">${conMensual(p) ? `<div><small>Plan mensual</small><b>${usd(cuotaDe(p))}<em>/mes</em></b></div>` : ""}${precioSoles(p) ? `<div><small>Compra completa</small><b>${precioTxt(p)}</b></div>` : ""}</div>` : "";
+  return `<article class="zs-card reveal" id="p-${esc(p.id)}">
+    <div class="zs-shot"><div class="zs-bar"><i></i><i></i><i></i><span>${esc(dom(d.web))}</span></div>
+      <div class="zs-img">${p.foto ? `<img src="${esc(img(p.foto))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'zk-ph',textContent:'${esc(inicial(p.nombre))}'}))">` : `<div class="zk-ph">${esc(inicial(p.nombre))}</div>`}</div></div>
+    <div class="zs-body"><span class="zs-tipo">${esc(TIPOS[p.tipo] || "Sistema web")} · con panel administrativo</span>
+      <h3>${esc(p.nombre)}</h3><p class="zs-desc">${esc(p.desc || "")}</p>
+      ${acceso}
+      <div class="zs-pie">${precio}<div class="zk-acts">${ven ? `<a class="btn btn-navy" href="/contratar?sistema=${encodeURIComponent(p.id)}">LO QUIERO</a>` : ""}<a class="btn btn-outline" href="${esc(waLink(`Hola ziko.pro 👋 Probé la demo de ${p.nombre} y quiero uno para mi negocio.`))}" target="_blank" rel="noopener">${ven ? "CONSULTAR" : "QUIERO UNO"}</a></div></div>
+    </div></article>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest(".zs-copy"); if (!b) return;
+  const v = b.dataset.copy, ok = () => { b.textContent = "Copiado ✓"; b.classList.add("ok"); setTimeout(() => { b.textContent = "Copiar"; b.classList.remove("ok"); }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(v).then(ok, () => { aviso(v); }); else { aviso(v); } });
 
 /* ---------- Demos: solicitud y acceso con código ---------- */
 function paginaDemo() {
@@ -208,20 +237,20 @@ async function paginaContratar() {
   if (si && !esSis(si)) modo = "completo";   // webs, apps y tiendas: solo compra completa
   if (si && !modo) {   // elegir cómo comprarlo
     box.innerHTML = `<div class="box zk-panel zk-elige"><span class="zk-step">ELIGE CÓMO LO QUIERES</span><h2>${esc(si.nombre)}</h2><p class="form-note">Compara y elige lo que más le conviene a tu negocio. Puedes probar la demo antes de decidir.</p>${comparativa(si)}
-      <p class="zk-mod-help">¿Dudas? <a target="_blank" rel="noopener" href="${waLink(`Hola ziko.pro 👋 Quiero el sistema ${si.nombre}. ¿Me conviene el plan mensual o la compra completa?`)}">Pregúntanos por WhatsApp</a> · <a href="/demo?s=${encodeURIComponent(si.id)}">Probar la demo</a></p></div>`;
+      <p class="zk-mod-help">¿Dudas? <a target="_blank" rel="noopener" href="${waLink(`Hola ziko.pro 👋 Quiero el sistema ${si.nombre}. ¿Me conviene el plan mensual o la compra completa?`)}">Pregúntanos por WhatsApp</a> · <a href="/portafolio#p-${encodeURIComponent(si.id)}">Probar la demo</a></p></div>`;
     return;
   }
   if (si && modo === "completo" && !precioSoles(si)) modo = conMensual(si) ? "mensual" : "";
   if (si && modo === "mensual" && !conMensual(si)) modo = precioSoles(si) ? "completo" : "";
   let item = null;
-  if (pl) item = { tipo: "plan", id: pl.id, nombre: `Plan ${pl.nombre}`, sub: pl.tipo || "", moneda: pl.moneda, precioTxt: precioTxt(pl), total: precioSoles(pl), incluye: (pl.items || []).filter(i => !i.startsWith("-")), volver: ["/precios", "Cambiar de plan"] };
+  if (pl) item = { tipo: "plan", id: pl.id, nombre: `Plan ${pl.nombre}`, sub: pl.tipo || "", moneda: pl.moneda, precioTxt: precioTxt(pl), total: precioSoles(pl), incluye: (pl.items || []).filter(i => !i.startsWith("-")), volver: ["/contacto", "Volver"] };
   else if (si && !esSis(si)) item = { tipo: "completo", id: si.id, nombre: si.nombre, sub: `${TIPOS[si.tipo] || ""} · pago único`, moneda: si.moneda, precioTxt: precioTxt(si), total: precioSoles(si), foto: si.foto, etq: "TU " + (TIPOS[si.tipo] || "PROYECTO").toUpperCase(),
     incluye: ["Hecha a tu medida con tu logo, colores y datos", "Diseño adaptable a celulares", "Botón de WhatsApp y redes sociales", "Código completo a tu nombre", "Publicada y lista para usar", `Soporte gratis por ${soporteTxt()}`], volver: ["/portafolio", "Ver portafolio"] };
   else if (si && modo === "completo") item = { tipo: "completo", id: si.id, nombre: si.nombre, sub: "Compra completa · pago único", moneda: si.moneda, precioTxt: precioTxt(si), total: precioSoles(si), foto: si.foto,
     incluye: ["El sistema es tuyo para siempre", "Código completo y base de datos a tu nombre", "Web pública + panel administrativo", "Personalizado con tu logo, colores y datos", "Capacitación para ti y tu equipo", `Soporte gratis por ${soporteTxt()}`], volver: [`/contratar?sistema=${encodeURIComponent(si.id)}`, "Ver plan mensual / completo"] };
   else if (si && modo === "mensual") item = { tipo: "mensual", id: si.id, nombre: si.nombre, sub: "Plan mensual", moneda: "USD", precioTxt: `${usd(cuotaDe(si))} <small>/ mes</small>`, total: cuotaDe(si), foto: si.foto,
     incluye: ["Sistema listo con tu logo y tus datos", "Hosting y base de datos incluidos", "Mantenimiento, mejoras y soporte", "Sin permanencia: cancelas cuando quieras", `Pagas a fin de cada mes (${GRACIA()} días de plazo)`], volver: [`/contratar?sistema=${encodeURIComponent(si.id)}`, "Ver plan mensual / completo"] };
-  if (!item) { box.innerHTML = `<div class="box zk-panel" style="text-align:center"><h2>Elige qué quieres comprar</h2><p class="form-note">Ese plan o sistema no está disponible para pago en línea. Escríbenos y te ayudamos.</p><div class="zk-acts" style="justify-content:center"><a class="btn btn-teal" href="/precios">VER PLANES</a><a class="btn btn-outline" href="/demo">VER SISTEMAS</a></div></div>`; return; }
+  if (!item) { box.innerHTML = `<div class="box zk-panel" style="text-align:center"><h2>Elige qué quieres comprar</h2><p class="form-note">Ese plan o sistema no está disponible para pago en línea. Escríbenos y te ayudamos.</p><div class="zk-acts" style="justify-content:center"><a class="btn btn-teal" href="/portafolio">VER SISTEMAS</a><a class="btn btn-outline" href="/contacto">COTIZAR</a></div></div>`; return; }
   const men = item.tipo === "mensual", total = item.total, adel = Math.round(total * pct) / 100;
   box.innerHTML = `<div class="zk-buy">
     <aside class="box zk-panel zk-sum"><span class="zk-step">${item.etq || (item.tipo === "plan" ? "TU PLAN" : "TU SISTEMA")}</span>${item.foto ? `<img class="zk-sum-img" src="${esc(img(item.foto))}" alt="">` : ""}<h2>${esc(item.nombre)}</h2><div class="zk-plan-tipo">${esc(item.sub)}</div>
@@ -320,7 +349,7 @@ function paginaMisCompras() {
   const PASOS = [["por-validar", "Pago en revisión"], ["confirmado", "Pago confirmado"], ["desarrollo", "En desarrollo"], ["entregado", "Entregado"]];
   async function pintar() {
     const L = $("#mcList"), cods = MIS.get();
-    if (!cods.length) { L.innerHTML = `<div class="box zk-panel" style="text-align:center"><div class="zk-ok-i" style="background:linear-gradient(135deg,var(--navy),var(--blue))">🛒</div><h2>Aún no tienes compras en este dispositivo</h2><p class="form-note">Cuando compres un sistema o un plan, aquí verás su estado, tus pagos y tus recibos.</p><div class="zk-acts" style="justify-content:center"><a class="btn btn-teal" href="/demo">VER SISTEMAS</a><a class="btn btn-outline" href="/precios">VER PLANES</a></div></div>`; return; }
+    if (!cods.length) { L.innerHTML = `<div class="box zk-panel" style="text-align:center"><div class="zk-ok-i" style="background:linear-gradient(135deg,var(--navy),var(--blue))">🛒</div><h2>Aún no tienes compras en este dispositivo</h2><p class="form-note">Cuando compres un sistema o un plan, aquí verás su estado, tus pagos y tus recibos.</p><div class="zk-acts" style="justify-content:center"><a class="btn btn-teal" href="/portafolio">VER SISTEMAS</a><a class="btn btn-outline" href="/contacto">COTIZAR</a></div></div>`; return; }
     L.innerHTML = `<p class="form-note" style="text-align:center">Cargando tus compras…</p>`;
     const ps = await Promise.all(cods.map(c => DB.pedido(c).catch(() => null)));
     ps.forEach(p => p && (RECIBOS[p.codigo] = p));
@@ -444,8 +473,8 @@ function aplicarContenido(lista) {
 
 /* ---------- Arranque: carga los datos del panel ---------- */
 (async function () {
-  const [c, ct] = await Promise.all([DB.catalogo(), DB.contenido(PAGINA).catch(() => [])]);
-  AJ = c.aj || {}; PORT = c.port || []; PLANES = c.planes || [];
+  const [c, ct, dl] = await Promise.all([DB.catalogo(), DB.contenido(PAGINA).catch(() => []), $("#sistemasDemo") ? DB.demos().catch(() => ({})) : {}]);
+  AJ = c.aj || {}; PORT = c.port || []; PLANES = c.planes || []; LINKS = dl || {};
   aplicarContenido(ct); aplicarAjustes(); portafolio(); paginaDemo(); paginaPrecios(); paginaContratar(); paginaMisCompras();
 })();
 

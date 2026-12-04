@@ -36,12 +36,8 @@
       <button class="hamburger" id="hamburger" aria-label="Abrir menú"><span></span><span></span><span></span></button>
       <ul class="menu" id="menu">
         <li><a href="/" class="active">INICIO</a></li>
-        <li><a href="/servicios">SERVICIOS</a></li>
-        <li><a href="/precios">PRECIOS</a></li>
         <li><a href="/portafolio">PORTAFOLIO</a></li>
-        <li><a href="/demo">DEMOS</a></li>
         <li><a href="/nosotros">NOSOTROS</a></li>
-        <li><a href="/contacto">CONTACTO</a></li>
         <li><a href="/mis-compras">MIS COMPRAS</a></li>
         <li><a href="/contacto" class="btn btn-teal" data-ed="global.cotizar">COTIZAR</a></li>
       </ul>
@@ -63,7 +59,7 @@
         </ul>
         <div class="hero-actions">
           <a href="/contacto" class="btn btn-teal" data-ed="index.b1">COTIZA TU PROYECTO</a>
-          <a href="/demo" class="btn btn-outline" data-ed="index.b2">PROBAR DEMOS GRATIS</a>
+          <a href="#sistemas" class="btn btn-outline" data-ed="index.b2">PROBAR DEMOS GRATIS</a>
         </div>
       </div>
       <div class="mockup reveal" aria-hidden="true">
@@ -78,57 +74,33 @@
     </div>
   </section>
 
-  <!-- ============ SERVICIOS (resumen) ============ -->
-  <section class="bg-white">
+  <!-- ============ SISTEMAS LISTOS (con acceso de prueba a la vista; se editan en el panel) ============ -->
+  <section class="zs-sec" id="sistemas">
     <div class="container">
-      <div class="section-title reveal">
-        <h2 data-ed="index.t10">Nuestros Servicios</h2>
-        <div class="line"></div>
-        <p data-ed="index.t11">Soluciones digitales a la medida para que tu negocio crezca y venda más.</p>
+      <div class="zs-head reveal">
+        <span class="zs-kick">⚡ PRUÉBALOS AHORA · SIN REGISTRARTE</span>
+        <h2 data-ed="index.t39">Sistemas listos para tu negocio</h2>
+        <p data-ed="index.t40">Entra a la web y al panel administrativo de cada demo con los datos de prueba. Si te gusta, lo adaptamos con tu logo y tus datos.</p>
       </div>
-      <div class="grid-3">
-        <div class="card reveal">
-          <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-          <h3 data-ed="index.t12">Páginas Web</h3>
-          <p data-ed="index.t13">Sitios modernos, rápidos y atractivos que transmiten confianza y convierten visitas en clientes.</p>
-          <a href="/servicios#s1" class="more" data-ed="index.b3">Ver más →</a>
-        </div>
-        <div class="card reveal">
-          <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
-          <h3 data-ed="index.t14">Aplicaciones Web y Móviles</h3>
-          <p data-ed="index.t15">Apps de pedidos, delivery, citas o gestión escolar que tus clientes usan desde el celular.</p>
-          <a href="/servicios#s2" class="more" data-ed="index.b4">Ver más →</a>
-        </div>
-        <div class="card reveal">
-          <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
-          <h3 data-ed="index.t16">Sistemas Web</h3>
-          <p data-ed="index.t17">Tienda online + panel administrativo: pedidos, stock, caja, clientes, reservas y reportes.</p>
-          <a href="/demo" class="more" data-ed="index.b5">Probar una demo →</a>
-        </div>
-      </div>
-      <div class="center-btn"><a href="/servicios" class="btn btn-outline" data-ed="index.b6">VER TODOS LOS SERVICIOS</a></div>
+      <div class="zs-grid" id="sistemasDemo"></div>
     </div>
   </section>
 
-  <!-- ============ CÓMO TRABAJAMOS ============ -->
-  <section class="bg-soft">
+  <!-- ============ PORTAFOLIO (resumen, se edita en el panel) ============ -->
+  <section class="bg-white">
     <div class="container">
       <div class="section-title reveal">
-        <h2 data-ed="index.t18">Cómo trabajamos</h2>
+        <h2 data-ed="index.t41">Proyectos recientes</h2>
         <div class="line"></div>
-        <p data-ed="index.t19">Un proceso simple y transparente, de la idea a tu página publicada.</p>
+        <p data-ed="index.t42">Algunos de los trabajos que hemos desarrollado.</p>
       </div>
-      <div class="steps">
-        <div class="step reveal"><h3 data-ed="index.t20">Reunión</h3><p data-ed="index.t21">Conversamos sobre tu negocio, tus objetivos y lo que necesitas.</p></div>
-        <div class="step reveal"><h3 data-ed="index.t22">Diseño</h3><p data-ed="index.t23">Te mostramos una propuesta visual y la ajustamos a tu gusto.</p></div>
-        <div class="step reveal"><h3 data-ed="index.t24">Desarrollo</h3><p data-ed="index.t25">Programamos tu sitio o app, rápido, seguro y adaptable.</p></div>
-        <div class="step reveal"><h3 data-ed="index.t26">Entrega</h3><p data-ed="index.t27">Publicamos tu proyecto y te enseñamos a usarlo. Te acompañamos después.</p></div>
-      </div>
+      <div class="grid-3" id="recientes"></div>
+      <div class="center-btn"><a href="/portafolio" class="btn btn-outline" data-ed="index.b8">VER PORTAFOLIO COMPLETO</a></div>
     </div>
   </section>
 
   <!-- ============ SECTORES ============ -->
-  <section class="bg-white">
+  <section class="bg-soft">
     <div class="container">
       <div class="section-title reveal">
         <h2 data-ed="index.t28">Negocios que atendemos</h2>
@@ -146,32 +118,6 @@
         <div class="sector reveal"><img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=600&q=80" alt="Talleres" loading="lazy" onerror="this.style.display='none'" data-ed="index.i11"><span data-ed="index.t37">Talleres</span></div>
         <div class="sector reveal"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80" alt="Gimnasios" loading="lazy" onerror="this.style.display='none'" data-ed="index.i12"><span data-ed="index.t38">Gimnasios</span></div>
       </div>
-    </div>
-  </section>
-
-  <!-- ============ SISTEMAS CON DEMO (se editan en el panel) ============ -->
-  <section class="bg-white zk-band">
-    <div class="container">
-      <div class="section-title reveal">
-        <h2 data-ed="index.t39">Sistemas listos para tu negocio</h2>
-        <div class="line"></div>
-        <p data-ed="index.t40">Pruébalos antes de contratar: te damos acceso a la web y al panel administrativo de cada demo.</p>
-      </div>
-      <div class="zk-grid-auto" id="sistemasDemo"></div>
-      <div class="center-btn"><a href="/demo" class="btn btn-teal" data-ed="index.b7">SOLICITAR ACCESO A LAS DEMOS</a></div>
-    </div>
-  </section>
-
-  <!-- ============ PORTAFOLIO (resumen, se edita en el panel) ============ -->
-  <section class="bg-soft">
-    <div class="container">
-      <div class="section-title reveal">
-        <h2 data-ed="index.t41">Proyectos recientes</h2>
-        <div class="line"></div>
-        <p data-ed="index.t42">Algunos de los trabajos que hemos desarrollado.</p>
-      </div>
-      <div class="grid-3" id="recientes"></div>
-      <div class="center-btn"><a href="/portafolio" class="btn btn-outline" data-ed="index.b8">VER PORTAFOLIO COMPLETO</a></div>
     </div>
   </section>
 
@@ -247,13 +193,10 @@
       <div>
         <h4>Páginas</h4>
         <ul>
-          <li><a href="/servicios">Servicios</a></li>
-          <li><a href="/precios">Precios</a></li>
-          <li><a href="/portafolio">Portafolio</a></li>
-          <li><a href="/demo">Probar demos</a></li>
-          <li><a href="/mis-compras">Mis compras</a></li>
+          <li><a href="/portafolio">Portafolio y demos</a></li>
           <li><a href="/nosotros">Nosotros</a></li>
-          <li><a href="/contacto">Contacto</a></li>
+          <li><a href="/contacto">Cotizar</a></li>
+          <li><a href="/mis-compras">Mis compras</a></li>
         </ul>
       </div>
       <div>
