@@ -86,9 +86,9 @@ function vitrina(p) {
     <div class="zs-shot"><div class="zs-bar"><i></i><i></i><i></i></div><div class="zs-img">${fotoSis(p)}</div>
       ${vivo ? `<span class="zs-live"><i></i>DEMO EN VIVO</span>` : ""}</div>
     <div class="zs-body"><span class="zs-tipo">${esc(TIPOS[p.tipo] || "Sistema web")}</span><h3>${esc(p.nombre)}</h3><p class="zs-desc">${esc(frase(p))}</p>
-      <span class="zs-go">Probar demo <b>→</b></span></div></article>`;
+      <div class="zs-cpie">${conMensual(p) ? `<span class="zs-desde"><small>Desde</small>${usd(cuotaDe(p))}<em>/mes</em></span>` : precioSoles(p) ? `<span class="zs-desde"><small>Desde</small>${precioTxt(p).replace(" <small>USD</small>", "")}<em> USD</em></span>` : ""}<span class="zs-go">Probar demo <b>→</b></span></div></div></article>`;
 }
-function detalleSis(p) {
+function detalleSis(p, enPagina) {
   const d = LINKS[p.id] || {}, ven = vendible(p);
   const fila = (t, v, ico) => v ? `<div class="zs-cred"><span class="zs-ci">${ico}</span><div><small>${t}</small><b>${esc(v)}</b></div><button type="button" class="zs-copy" data-copy="${esc(v)}" aria-label="Copiar ${t.toLowerCase()}">Copiar</button></div>` : "";
   const acceso = d.web || d.admin ? `<div class="zs-acc">
@@ -99,11 +99,12 @@ function detalleSis(p) {
     : `<div class="zs-acc"><div class="zs-acc-h"><span class="zs-live off"><i></i>DEMO</span><span>Te damos el acceso al instante</span></div>
       <a class="btn btn-teal zs-wa" href="${esc(waLink(`Hola ziko.pro 👋 Quiero probar la demo de ${p.nombre}.`))}" target="_blank" rel="noopener">PEDIR ACCESO POR WHATSAPP</a></div>`;
   const precio = ven ? `<div class="zs-precio">${conMensual(p) ? `<div><small>Plan mensual</small><b>${usd(cuotaDe(p))}<em>/mes</em></b></div>` : ""}${precioSoles(p) ? `<div><small>Compra completa</small><b>${precioTxt(p)}</b></div>` : ""}</div>` : "";
-  return `<div class="zs-top"><button type="button" class="zs-x" data-cerrar aria-label="Cerrar">←</button><b>${esc(p.nombre)}</b><button type="button" class="zs-x d" data-cerrar aria-label="Cerrar">✕</button></div>
+  const pag = !enPagina && slugSis(p);
+  return `${enPagina ? "" : `<div class="zs-top"><button type="button" class="zs-x" data-cerrar aria-label="Cerrar">←</button><b>${esc(p.nombre)}</b><button type="button" class="zs-x d" data-cerrar aria-label="Cerrar">✕</button></div>`}
     <div class="zs-dgrid">
       <div class="zs-dshot"><div class="zs-shot"><div class="zs-bar"><i></i><i></i><i></i></div><div class="zs-img">${fotoSis(p)}</div></div></div>
       <div class="zs-dbody"><span class="zs-tipo">${esc(TIPOS[p.tipo] || "Sistema web")} · con panel administrativo</span>
-        <h2 id="zsTit">${esc(p.nombre)}</h2><p class="zs-desc">${esc(p.desc || "")}</p>
+        <h2 id="${enPagina ? "spTit" : "zsTit"}">${esc(enPagina ? "Pruébalo ahora: " + p.nombre : p.nombre)}</h2><p class="zs-desc">${esc(p.desc || "")}</p>${pag ? `<a class="zs-mas" href="/${pag}">Ver todo sobre este sistema <b>→</b></a>` : ""}
         ${funciones(p)}
         ${acceso}
         <div class="zs-pie">${precio}<div class="zk-acts">${ven ? `<a class="btn btn-navy" href="/contratar?sistema=${encodeURIComponent(p.id)}">LO QUIERO</a>` : ""}<a class="btn btn-outline" href="${esc(waLink(`Hola ziko.pro 👋 Probé la demo de ${p.nombre} y quiero uno para mi negocio.`))}" target="_blank" rel="noopener">${ven ? "CONSULTAR" : "QUIERO UNO"}</a></div></div>
@@ -124,13 +125,24 @@ function funciones(p) {
 }
 document.addEventListener("click", e => {
   const f = e.target.closest(".zs-f"), sw = e.target.closest(".zs-sw");
-  if (f) { const o = $("#zsDet"), ya = f.classList.contains("on");
+  if (f) { const o = f.closest(".zs-panel"), ya = f.classList.contains("on");
     $$(".zs-f", o).forEach(x => { x.classList.toggle("on", !ya && x === f); x.setAttribute("aria-expanded", String(!ya && x === f)); });
     $$(".zs-fxt", o).forEach(x => x.hidden = ya || x.dataset.fxt !== f.dataset.fx); }
-  if (sw) { const o = $("#zsDet"), h = +sw.dataset.tono;
+  if (sw) { const o = sw.closest(".zs-panel"), h = +sw.dataset.tono;
     $$(".zs-sw", o).forEach(x => x.classList.toggle("on", x === sw));
     $$(".zs-dshot .zs-img img, .zs-mini img", o).forEach(i => i.style.filter = h ? `hue-rotate(${h}deg) saturate(1.1)` : ""); }
 });
+/* Página de Google de cada sistema (sistema-para-…): se busca por su id o por palabra clave del nombre */
+const SIS_PAG = {"ferreteria": ["sistema-para-ferreteria", "ferreter"], "nara": ["sistema-para-tienda-de-ropa", "ropa|nara"], "killa": ["sistema-para-hospedaje", "hospedaje|hotel|killa"], "menteserena": ["sistema-para-psicologos", "psicolog|mente"]};
+const slugSis = p => { if (SIS_PAG[p.id]) return SIS_PAG[p.id][0]; const n = String(p.nombre || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const e = Object.values(SIS_PAG).find(([, k]) => new RegExp(k).test(n)); return e ? e[0] : ""; };
+function paginaSistema() {
+  const box = $("#spDemo"); if (!box) return;
+  const id = box.dataset.sis, k = new RegExp(box.dataset.k), norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const p = PORT.find(x => x.id === id && x.visible !== false) || PORT.find(x => esSis(x) && x.demo && x.visible !== false && k.test(norm(x.nombre)));
+  if (!p) { box.innerHTML = `<div class="sp-sin"><h2>Pide tu demo</h2><p>Escríbenos y te damos el acceso de prueba al instante.</p><a class="btn btn-teal" href="${esc(waLink("Hola ziko.pro 👋 Quiero probar la demo de " + document.title.split(":")[0]))}" target="_blank" rel="noopener">PEDIR DEMO POR WHATSAPP</a></div>`; return; }
+  box.innerHTML = `<div class="zs-panel sp-panel">${detalleSis(p, true)}</div>`;
+}
 let ZS_ABIERTO = false;
 function abrirSis(id, empujar = true) {
   const p = PORT.find(x => x.id === id); if (!p) return;
@@ -525,9 +537,9 @@ function aplicarContenido(lista) {
 
 /* ---------- Arranque: carga los datos del panel ---------- */
 (async function () {
-  const [c, ct, dl] = await Promise.all([DB.catalogo(), DB.contenido(PAGINA).catch(() => []), $("#sistemasDemo") ? DB.demos().catch(() => ({})) : {}]);
+  const [c, ct, dl] = await Promise.all([DB.catalogo(), DB.contenido(PAGINA).catch(() => []), ($("#sistemasDemo") || $("#spDemo")) ? DB.demos().catch(() => ({})) : {}]);
   AJ = c.aj || {}; PORT = c.port || []; PLANES = c.planes || []; LINKS = dl || {};
-  aplicarContenido(ct); aplicarAjustes(); portafolio(); paginaDemo(); paginaPrecios(); paginaContratar(); paginaMisCompras();
+  aplicarContenido(ct); aplicarAjustes(); portafolio(); paginaSistema(); paginaDemo(); paginaPrecios(); paginaContratar(); paginaMisCompras();
 })();
 
 /* ---------- Comprobantes electrónicos (boleta / factura) de cada pago ---------- */
