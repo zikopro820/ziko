@@ -72,15 +72,26 @@ function portafolio() {
     filtrar(f0);
   }
   revelar();
-  if (location.hash) setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("zs-foco"); } }, 300);
+  const hm = location.hash.match(/^#p-(.+)$/), hid = hm && decodeURIComponent(hm[1]);
+  if (hid && conDemo.some(p => p.id === hid)) { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => abrirSis(hid), 250); }
+  else if (location.hash) setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 300);
 }
 
-/* ---------- Vitrina: sistemas con demo, con su acceso de prueba a la vista ---------- */
+/* ---------- Vitrina: tarjeta limpia (foto, nombre, frase) → al tocar se abre la pantalla de la demo ---------- */
+const frase = p => { const t = String(p.frase || p.desc || "").trim(), c = t.split(/(?<=[.:;])\s/)[0].replace(/[:;.]$/, ""); return c.length > 95 ? c.slice(0, 92).replace(/\s+\S*$/, "") + "…" : c; };
+const fotoSis = (p, cls = "") => p.foto ? `<img class="${cls}" src="${esc(img(p.foto))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'zk-ph',textContent:'${esc(inicial(p.nombre))}'}))">` : `<div class="zk-ph">${esc(inicial(p.nombre))}</div>`;
 function vitrina(p) {
-  const d = LINKS[p.id] || {}, ven = vendible(p), dom = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return "ziko.pro"; } };
+  const d = LINKS[p.id] || {}, vivo = d.web || d.admin;
+  return `<article class="zs-card reveal" id="p-${esc(p.id)}" data-sis="${esc(p.id)}" tabindex="0" role="button" aria-label="Probar la demo de ${esc(p.nombre)}">
+    <div class="zs-shot"><div class="zs-bar"><i></i><i></i><i></i></div><div class="zs-img">${fotoSis(p)}</div>
+      ${vivo ? `<span class="zs-live"><i></i>DEMO EN VIVO</span>` : ""}</div>
+    <div class="zs-body"><span class="zs-tipo">${esc(TIPOS[p.tipo] || "Sistema web")}</span><h3>${esc(p.nombre)}</h3><p class="zs-desc">${esc(frase(p))}</p>
+      <span class="zs-go">Probar demo <b>→</b></span></div></article>`;
+}
+function detalleSis(p) {
+  const d = LINKS[p.id] || {}, ven = vendible(p);
   const fila = (t, v, ico) => v ? `<div class="zs-cred"><span class="zs-ci">${ico}</span><div><small>${t}</small><b>${esc(v)}</b></div><button type="button" class="zs-copy" data-copy="${esc(v)}" aria-label="Copiar ${t.toLowerCase()}">Copiar</button></div>` : "";
-  const hay = d.web || d.admin;
-  const acceso = hay ? `<div class="zs-acc">
+  const acceso = d.web || d.admin ? `<div class="zs-acc">
       <div class="zs-acc-h"><span class="zs-live"><i></i>DEMO EN VIVO</span><span>Pruébala ahora, sin registrarte</span></div>
       <div class="zs-btns">${d.web ? `<a class="zs-b web" href="${esc(d.web)}" target="_blank" rel="noopener"><span>🌐</span><div><b>Ver la web</b><small>Como la ve tu cliente</small></div></a>` : ""}${d.admin ? `<a class="zs-b adm" href="${esc(d.admin)}" target="_blank" rel="noopener"><span>⚙️</span><div><b>Entrar al panel</b><small>Como lo usas tú</small></div></a>` : ""}</div>
       ${d.usuario || d.clave ? `<div class="zs-creds"><p>Datos para entrar al panel</p>${fila("Usuario", d.usuario, "👤")}${fila("Contraseña", d.clave, "🔑")}</div>` : ""}
@@ -88,15 +99,33 @@ function vitrina(p) {
     : `<div class="zs-acc"><div class="zs-acc-h"><span class="zs-live off"><i></i>DEMO</span><span>Te damos el acceso al instante</span></div>
       <a class="btn btn-teal zs-wa" href="${esc(waLink(`Hola ziko.pro 👋 Quiero probar la demo de ${p.nombre}.`))}" target="_blank" rel="noopener">PEDIR ACCESO POR WHATSAPP</a></div>`;
   const precio = ven ? `<div class="zs-precio">${conMensual(p) ? `<div><small>Plan mensual</small><b>${usd(cuotaDe(p))}<em>/mes</em></b></div>` : ""}${precioSoles(p) ? `<div><small>Compra completa</small><b>${precioTxt(p)}</b></div>` : ""}</div>` : "";
-  return `<article class="zs-card reveal" id="p-${esc(p.id)}">
-    <div class="zs-shot"><div class="zs-bar"><i></i><i></i><i></i><span>${esc(dom(d.web))}</span></div>
-      <div class="zs-img">${p.foto ? `<img src="${esc(img(p.foto))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'zk-ph',textContent:'${esc(inicial(p.nombre))}'}))">` : `<div class="zk-ph">${esc(inicial(p.nombre))}</div>`}</div></div>
-    <div class="zs-body"><span class="zs-tipo">${esc(TIPOS[p.tipo] || "Sistema web")} · con panel administrativo</span>
-      <h3>${esc(p.nombre)}</h3><p class="zs-desc">${esc(p.desc || "")}</p>
-      ${acceso}
-      <div class="zs-pie">${precio}<div class="zk-acts">${ven ? `<a class="btn btn-navy" href="/contratar?sistema=${encodeURIComponent(p.id)}">LO QUIERO</a>` : ""}<a class="btn btn-outline" href="${esc(waLink(`Hola ziko.pro 👋 Probé la demo de ${p.nombre} y quiero uno para mi negocio.`))}" target="_blank" rel="noopener">${ven ? "CONSULTAR" : "QUIERO UNO"}</a></div></div>
-    </div></article>`;
+  return `<div class="zs-top"><button type="button" class="zs-x" data-cerrar aria-label="Cerrar">←</button><b>${esc(p.nombre)}</b><button type="button" class="zs-x d" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="zs-dgrid">
+      <div class="zs-dshot"><div class="zs-shot"><div class="zs-bar"><i></i><i></i><i></i></div><div class="zs-img">${fotoSis(p)}</div></div></div>
+      <div class="zs-dbody"><span class="zs-tipo">${esc(TIPOS[p.tipo] || "Sistema web")} · con panel administrativo</span>
+        <h2 id="zsTit">${esc(p.nombre)}</h2><p class="zs-desc">${esc(p.desc || "")}</p>
+        ${acceso}
+        <div class="zs-pie">${precio}<div class="zk-acts">${ven ? `<a class="btn btn-navy" href="/contratar?sistema=${encodeURIComponent(p.id)}">LO QUIERO</a>` : ""}<a class="btn btn-outline" href="${esc(waLink(`Hola ziko.pro 👋 Probé la demo de ${p.nombre} y quiero uno para mi negocio.`))}" target="_blank" rel="noopener">${ven ? "CONSULTAR" : "QUIERO UNO"}</a></div></div>
+      </div></div>`;
 }
+let ZS_ABIERTO = false;
+function abrirSis(id, empujar = true) {
+  const p = PORT.find(x => x.id === id); if (!p) return;
+  let o = $("#zsDet"); if (!o) { o = document.createElement("div"); o.id = "zsDet"; o.className = "zs-det"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "zsTit"); document.body.appendChild(o);
+    o.addEventListener("click", e => { if (e.target === o || e.target.closest("[data-cerrar]")) cerrarSis(); }); }
+  o.innerHTML = `<div class="zs-panel">${detalleSis(p)}</div>`; o.scrollTop = 0; $(".zs-panel", o).scrollTop = 0;
+  document.documentElement.classList.add("zs-lock"); requestAnimationFrame(() => o.classList.add("open")); ZS_ABIERTO = true;
+  if (empujar) history.pushState({ zs: id }, "", "#p-" + id);
+  setTimeout(() => $(".zs-x.d", o)?.focus({ preventScroll: true }), 50);
+}
+function cerrarSis(desdeAtras) {
+  const o = $("#zsDet"); if (!o || !ZS_ABIERTO) return; ZS_ABIERTO = false;
+  o.classList.remove("open"); document.documentElement.classList.remove("zs-lock");
+  if (!desdeAtras) { if (history.state && history.state.zs) history.back(); else history.replaceState(null, "", location.pathname + location.search); }
+}
+window.addEventListener("popstate", () => { const m = location.hash.match(/^#p-(.+)$/); if (m && PORT.some(p => p.id === decodeURIComponent(m[1]) && esSis(p) && p.demo)) abrirSis(decodeURIComponent(m[1]), false); else cerrarSis(true); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarSis(); else if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".zs-card[data-sis]")) { e.preventDefault(); abrirSis(e.target.dataset.sis); } });
+document.addEventListener("click", e => { const c = e.target.closest(".zs-card[data-sis]"); if (c) abrirSis(c.dataset.sis); });
 document.addEventListener("click", e => { const b = e.target.closest(".zs-copy"); if (!b) return;
   const v = b.dataset.copy, ok = () => { b.textContent = "Copiado ✓"; b.classList.add("ok"); setTimeout(() => { b.textContent = "Copiar"; b.classList.remove("ok"); }, 1600); };
   if (navigator.clipboard) navigator.clipboard.writeText(v).then(ok, () => { aviso(v); }); else { aviso(v); } });
