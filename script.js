@@ -104,10 +104,33 @@ function detalleSis(p) {
       <div class="zs-dshot"><div class="zs-shot"><div class="zs-bar"><i></i><i></i><i></i></div><div class="zs-img">${fotoSis(p)}</div></div></div>
       <div class="zs-dbody"><span class="zs-tipo">${esc(TIPOS[p.tipo] || "Sistema web")} · con panel administrativo</span>
         <h2 id="zsTit">${esc(p.nombre)}</h2><p class="zs-desc">${esc(p.desc || "")}</p>
+        ${funciones(p)}
         ${acceso}
         <div class="zs-pie">${precio}<div class="zk-acts">${ven ? `<a class="btn btn-navy" href="/contratar?sistema=${encodeURIComponent(p.id)}">LO QUIERO</a>` : ""}<a class="btn btn-outline" href="${esc(waLink(`Hola ziko.pro 👋 Probé la demo de ${p.nombre} y quiero uno para mi negocio.`))}" target="_blank" rel="noopener">${ven ? "CONSULTAR" : "QUIERO UNO"}</a></div></div>
       </div></div>`;
 }
+/* 🎨 Lo que el cliente puede personalizar (4 botones) + vista de colores en vivo (solo la imagen de ejemplo) */
+const ZS_TONOS = [0, 60, 130, 190, 250, 310];
+function funciones(p) {
+  const im = p.foto ? esc(img(p.foto)) : "";
+  const sw = ZS_TONOS.map((h, i) => `<button type="button" class="zs-sw${i ? "" : " on"}" data-tono="${h}" aria-label="${i ? "Color " + i : "Colores originales"}" ><i style="${im ? `background-image:url('${im}');` : ""}filter:hue-rotate(${h}deg)"></i>${i ? "" : "<em>Original</em>"}</button>`).join("");
+  const F = [
+    ["color", "🎨", "Cambia los colores", "Con los de tu marca", `<p>Tu web y tu panel con los colores de tu marca. <b>Toca un color y mira cómo quedaría:</b></p>${im ? `<div class="zs-mini"><img src="${im}" alt=""></div>` : ""}<div class="zs-sws">${sw}</div><small>Vista de ejemplo: la demo no cambia. Tu web tendrá exactamente tus colores.</small>`],
+    ["logo", "🖼️", "Pon tu logo", "Tu nombre en todo", "<p>Ponemos <b>tu logo y el nombre de tu negocio</b> en la web, el panel, los recibos y los PDF. Tus clientes verán tu marca, no la nuestra.</p>"],
+    ["edita", "✏️", "Edita todo tú mismo", "Sin pagar a nadie", "<p>Desde tu panel cambias <b>productos, servicios, precios, fotos, ofertas y textos</b> cuando quieras, desde el celular o la PC.</p>"],
+    ["panel", "📊", "Panel administrativo", "Todo bajo control", "<p>Controla <b>pedidos, ventas, stock, caja, clientes y reportes</b> en un solo lugar. Entra a la demo y pruébalo con el usuario de abajo.</p>"]];
+  return `<div class="zs-fx">${F.map(([k, ic, t, s]) => `<button type="button" class="zs-f f-${k}" data-fx="${k}" aria-expanded="false"><span>${ic}</span><div><b>${t}</b><small>${s}</small></div></button>`).join("")}</div>
+    ${F.map(([k, , , , h]) => `<div class="zs-fxt" data-fxt="${k}" hidden>${h}</div>`).join("")}`;
+}
+document.addEventListener("click", e => {
+  const f = e.target.closest(".zs-f"), sw = e.target.closest(".zs-sw");
+  if (f) { const o = $("#zsDet"), ya = f.classList.contains("on");
+    $$(".zs-f", o).forEach(x => { x.classList.toggle("on", !ya && x === f); x.setAttribute("aria-expanded", String(!ya && x === f)); });
+    $$(".zs-fxt", o).forEach(x => x.hidden = ya || x.dataset.fxt !== f.dataset.fx); }
+  if (sw) { const o = $("#zsDet"), h = +sw.dataset.tono;
+    $$(".zs-sw", o).forEach(x => x.classList.toggle("on", x === sw));
+    $$(".zs-dshot .zs-img img, .zs-mini img", o).forEach(i => i.style.filter = h ? `hue-rotate(${h}deg) saturate(1.1)` : ""); }
+});
 let ZS_ABIERTO = false;
 function abrirSis(id, empujar = true) {
   const p = PORT.find(x => x.id === id); if (!p) return;
